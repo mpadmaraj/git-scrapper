@@ -1,0 +1,651 @@
+{
+  "ticket": "git-repo-analyzer",
+  "spec_version": "4.0.0",
+  "spec_hash": null,
+  "tier": "full",
+  "security_sensitivity": "standard",
+  "status": "draft",
+  "created_at": "2026-06-04T11:00:00.000Z",
+  "approved_at": null,
+  "closed_at": null,
+  "acceptance_criteria": [
+    {
+      "id": "AC-001",
+      "text": "WHEN the pipeline is invoked with `--discover=gharchive` THE SYSTEM SHALL download the hourly JSON.gz event file at `https://data.gharchive.org/{YYYY-MM-DD-H}.json.gz` for each hour in the specified date range.",
+      "status": "pending",
+      "tasks": [],
+      "files": [
+        "src/cli.ts"
+      ],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-001b",
+      "text": "WHEN a GH Archive JSON.gz event file is parsed THE SYSTEM SHALL produce a deduplicated list of repository full names from all `WatchEvent` and `PushEvent` event records in the file.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-001c",
+      "text": "WHEN the pipeline is invoked with `--discover=github-search` THE SYSTEM SHALL collect repository full names from the GitHub Search Repositories API using the `--query` flag value, stopping once `--limit` repository full names have been collected.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-001d",
+      "text": "WHEN the pipeline is invoked with `--discover=file` THE SYSTEM SHALL read repository full names from the plain-text file specified by `--input`, treating each non-empty line as one repository full name.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-002",
+      "text": "WHEN a repository full name is submitted for ingestion THE SYSTEM SHALL retrieve its metadata (star count, fork count, primary language, last commit date, repository size in KB) from the GitHub REST API.",
+      "status": "pending",
+      "tasks": [],
+      "files": [
+        "src/lib/github-client.ts"
+      ],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-003",
+      "text": "WHEN repository metadata is successfully retrieved THE SYSTEM SHALL persist it to the `repositories` table with status `PROCESSING`.",
+      "status": "pending",
+      "tasks": [],
+      "files": [
+        "src/lib/rate-limiter.ts"
+      ],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-004",
+      "text": "WHEN a repository is in `PROCESSING` state THE SYSTEM SHALL retrieve file-level metadata (commit count, file creation date, last modified date) for each file in the default branch via the GitHub REST API.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-005",
+      "text": "WHEN file-level metadata for a repository file is retrieved THE SYSTEM SHALL calculate the maintenance ratio as `commit_count / repo_age_months` for that file.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-005b",
+      "text": "WHEN the maintenance ratio for a file is calculated THE SYSTEM SHALL persist it to the file record's `maintenance_ratio` column.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-006",
+      "text": "IF the GitHub API returns a 429 response, OR a 403 response with a `Retry-After` or `X-RateLimit-Remaining: 0` header, THEN THE SYSTEM SHALL pause all outbound GitHub API requests until the `X-RateLimit-Reset` timestamp has elapsed.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-007",
+      "text": "WHEN a repository analysis is complete THE SYSTEM SHALL update the repository record status to `COMPLETED`.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-008",
+      "text": "IF repository ingestion fails after exhausting retries THEN THE SYSTEM SHALL update the repository record status to `FAILED`.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-008b",
+      "text": "IF repository ingestion fails after exhausting retries THEN THE SYSTEM SHALL record the repository full name and error message in the pipeline run's in-memory failure log.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-009",
+      "text": "WHEN clone detection is run for a file THE SYSTEM SHALL compute a SHA-256 hash of the file contents.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-009b",
+      "text": "WHEN the SHA-256 hash of a file is computed THE SYSTEM SHALL store it in the `sha256_hash` column of the file record.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-010",
+      "text": "WHEN two file records share an identical non-null `sha256_hash` value THE SYSTEM SHALL persist a clone pair record with `clone_tier` set to `EXACT`.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-011",
+      "text": "WHEN clone detection is run for a file THE SYSTEM SHALL tokenize the file contents into a token set for Jaccard similarity computation.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-011b",
+      "text": "WHEN a file's token set has been computed THE SYSTEM SHALL compute its Jaccard similarity score against each previously indexed file in the same repository corpus.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-012",
+      "text": "IF the Jaccard similarity score between two files meets or exceeds the configured `JACCARD_THRESHOLD` (default `0.8`) and the files do not qualify as Tier 1 (Exact) THEN THE SYSTEM SHALL persist a clone pair record with `clone_tier` set to `NEAR` and the computed similarity score.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-013",
+      "text": "WHEN clone detection is run for a file THE SYSTEM SHALL compute a MinHash signature for the file.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-013b",
+      "text": "WHEN the MinHash signature for a file is computed THE SYSTEM SHALL store it in the `minhash_signature` column of the file record.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-014",
+      "text": "IF MinHash/LSH candidate matching identifies two files as structurally similar and those files do not qualify as Tier 1 or Tier 2 THEN THE SYSTEM SHALL persist a clone pair record with `clone_tier` set to `TEMPLATE`.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-015",
+      "text": "THE SYSTEM SHALL expose the `JACCARD_THRESHOLD` as a configurable environment variable with a default value of `0.8`.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-016",
+      "text": "WHEN file commit history is analyzed and the file has received no commits in the preceding 18 months THE SYSTEM SHALL set the file record's `maintenance_category` to `DORMANT`.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-017",
+      "text": "WHEN file commit history is analyzed and the file has between 1 and 5 total lifetime commits and does not qualify as `DORMANT` THE SYSTEM SHALL set the file record's `maintenance_category` to `LIGHTLY_MAINTAINED`.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-018",
+      "text": "WHEN file commit history is analyzed and the file has 6 or more total lifetime commits and does not qualify as `DORMANT` THE SYSTEM SHALL set the file record's `maintenance_category` to `ACTIVELY_MAINTAINED`.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-019",
+      "text": "THE SYSTEM SHALL persist the `maintenance_category`, `maintenance_ratio`, and `commit_count` for every analyzed file record.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-020",
+      "text": "WHEN a repository file is scanned for credentials THE SYSTEM SHALL apply regex pattern matching to identify occurrences of the following secret types: `API_KEY`, `PASSWORD`, `TOKEN`, `CERTIFICATE`, `CONNECTION_STRING`.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-021",
+      "text": "WHEN a credential pattern match is detected THE SYSTEM SHALL record the repository ID, file path, secret type, and line number as a `credential_findings` row.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-022",
+      "text": "WHEN a credential pattern match is detected THE SYSTEM SHALL omit the matched text from all log output, database rows, and report files; only the file path, secret type, and line number SHALL be recorded.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-023",
+      "text": "WHEN credential scanning of a file is complete THE SYSTEM SHALL verify that no matched credential text or surrounding context lines are present in any persisted `credential_findings` row — each row stores only `repository_id`, `file_path`, `secret_type`, and `line_number`.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-024",
+      "text": "WHEN a repository is analyzed THE SYSTEM SHALL parse all YAML files located under `.github/workflows/`.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-024b",
+      "text": "WHEN a `.github/workflows/` YAML file is parsed THE SYSTEM SHALL extract declared permission scope key-value pairs from the `permissions` field.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-025",
+      "text": "WHEN a repository is analyzed THE SYSTEM SHALL locate AI agent instruction files at `.cursor/rules/`, `.github/copilot-instructions.md`, and `.claude/`.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-025b",
+      "text": "WHEN an AI agent instruction file is located THE SYSTEM SHALL extract permission-related directives from the file using regex pattern matching.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-026",
+      "text": "THE SYSTEM SHALL classify permission scope entries sourced from `.github/copilot-instructions.md` with stratum `COPILOT_INSTRUCTIONS`, entries sourced from `.github/workflows/` with stratum `GITHUB_ACTIONS`, and entries sourced from all other agent instruction paths with stratum `AI_AGENT_ADHOC`.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-027",
+      "text": "THE SYSTEM SHALL persist each extracted permission scope entry linked to the source repository ID, source file path, and stratum classification.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-028",
+      "text": "WHEN the analysis pipeline completes THE SYSTEM SHALL write all repository, file, clone pair, credential finding, and permission scope records to the SQLite database file at the path configured by `DB_PATH` (default: `output/analysis.db`).",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-029",
+      "text": "WHEN the analysis pipeline completes THE SYSTEM SHALL write a JSON report to `output/report.json` containing clone statistics: total repositories analyzed, count and percentage of repositories with at least one clone pair per tier (EXACT, NEAR, TEMPLATE), and the 95% Wilson confidence interval bounds for each percentage.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-030",
+      "text": "WHEN the analysis pipeline completes THE SYSTEM SHALL write file maintenance distribution statistics to `output/report.json` under the `dormancyStats` key: total files analyzed, count and percentage per maintenance category (DORMANT, LIGHTLY_MAINTAINED, ACTIVELY_MAINTAINED), and 95% confidence interval bounds for each percentage.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-031",
+      "text": "WHEN the analysis pipeline completes THE SYSTEM SHALL write credential exposure statistics to `output/report.json` under the `credentialExposure` key: count of repositories and files with at least one finding grouped by `secret_type`, and the 95% confidence interval for the overall exposure rate.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-032",
+      "text": "WHEN the analysis pipeline completes THE SYSTEM SHALL write permission scope distribution statistics to `output/report.json` under the `permissionScopes` key: count and percentage of permission scope entries per stratum (GITHUB_ACTIONS, COPILOT_INSTRUCTIONS, AI_AGENT_ADHOC).",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-033",
+      "text": "WHEN the analysis pipeline completes THE SYSTEM SHALL print a one-line summary to stdout reporting the total repositories analyzed, total files analyzed, the clone rate, dormancy rate, and credential exposure rate as percentages.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-035",
+      "text": "WHEN the analysis pipeline processes repositories THE SYSTEM SHALL limit concurrent GitHub API request chains to at most `MAX_CONCURRENCY` simultaneous in-flight operations (default: 5).",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-035b",
+      "text": "WHEN the pipeline is processing repositories THE SYSTEM SHALL render a CLI progress bar to stdout showing the count of completed repositories and the total count.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-036",
+      "text": "THE SYSTEM SHALL track the total number of GitHub API requests issued within the current 60-minute rolling window.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-036b",
+      "text": "IF the count of GitHub API requests in the current 60-minute window reaches or exceeds 4,900 THEN THE SYSTEM SHALL pause all outbound GitHub API requests until the window resets.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-037",
+      "text": "IF a repository fails to be processed after all retry attempts are exhausted THEN THE SYSTEM SHALL record the repository full name and error reason in the pipeline run's in-memory failure log.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-037b",
+      "text": "IF a repository is recorded as failed THEN THE SYSTEM SHALL continue processing the remaining queued repositories without halting the pipeline.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-038",
+      "text": "IF a GitHub API call fails with HTTP 500, 502, 503, or 504, or with a network-level timeout, THEN THE SYSTEM SHALL retry the call up to 3 times with exponential backoff starting at 2 seconds.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-041",
+      "text": "THE SYSTEM SHALL read the following environment variables at pipeline startup: `GITHUB_TOKEN` (required), `DB_PATH` (default: `output/analysis.db`), `JACCARD_THRESHOLD` (default: `0.8`), `BATCH_SIZE` (default: `10`), `MAX_CONCURRENCY` (default: `5`), and `LOG_LEVEL` (default: `info`).",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-041b",
+      "text": "IF any required environment variable is absent or fails Zod validation THEN THE SYSTEM SHALL exit the process with a non-zero exit code before any GitHub API call or file write is attempted.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-041c",
+      "text": "IF any required environment variable is absent or fails Zod validation THEN THE SYSTEM SHALL log the names of all invalid or missing variables to stderr before any GitHub API call or file write is attempted.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-042",
+      "text": "IF the `--discover=github-search` mode encounters a non-recoverable API error (HTTP 401 or 403) THEN THE SYSTEM SHALL exit with a non-zero code before any repository ingestion begins.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-042b",
+      "text": "IF the `--discover=github-search` mode encounters a non-recoverable API error (HTTP 401 or 403) THEN THE SYSTEM SHALL log the failure at ERROR level with the HTTP status code.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-043",
+      "text": "IF the GH Archive download for a specific hour file returns a non-200 HTTP response THEN THE SYSTEM SHALL log the failure at WARN level with the URL and HTTP status code.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-043b",
+      "text": "IF the GH Archive download for a specific hour file fails THEN THE SYSTEM SHALL continue processing the remaining hour files in the specified date range without halting the pipeline.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-044",
+      "text": "IF the CLI is invoked with an unrecognized `--discover` value or without a required flag for the selected discovery method THEN THE SYSTEM SHALL exit with a non-zero code.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-044b",
+      "text": "IF the CLI is invoked with an unrecognized `--discover` value or without a required flag for the selected discovery method THEN THE SYSTEM SHALL print usage instructions to stderr.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-045",
+      "text": "THE SYSTEM SHALL configure the Pino logger with a `redact` path list that includes `GITHUB_TOKEN` and `DB_PATH`, preventing their values from appearing in any log output.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-046",
+      "text": "WHEN the `--input` or `--output-dir` CLI arguments are provided THE SYSTEM SHALL resolve each path to its canonical absolute form and reject any path that resolves outside the current working directory with an error message and non-zero exit code.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-047",
+      "text": "IF the `--discover=file` mode is invoked and the file specified by `--input` does not exist or is not readable THEN THE SYSTEM SHALL exit with a non-zero code.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    },
+    {
+      "id": "AC-047b",
+      "text": "IF the `--discover=file` mode is invoked and the file specified by `--input` does not exist or is not readable THEN THE SYSTEM SHALL print `\"Input file not found: {path}\"` to stderr.",
+      "status": "pending",
+      "tasks": [],
+      "files": [],
+      "tests": [],
+      "phase_implemented": null,
+      "phase_verified": null
+    }
+  ],
+  "deviations": [],
+  "phases": {}
+}
